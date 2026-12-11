@@ -18,7 +18,28 @@ app.use(express.json()); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
 app.use(morgan("dev"));
 app.use(cookieParser());
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+const SWAGGER_CDN_BASE =
+  "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.18.2";
+
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customCssUrl: `${SWAGGER_CDN_BASE}/swagger-ui.min.css`,
+    customJs: [
+      `${SWAGGER_CDN_BASE}/swagger-ui-bundle.min.js`,
+      `${SWAGGER_CDN_BASE}/swagger-ui-standalone-preset.min.js`,
+    ],
+  }),
+);
+
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Hospital Management System API is running",
+    docs: "/api-docs",
+  });
+});
 
 //& api routes
 app.use("/api/v1/user", userRouter);

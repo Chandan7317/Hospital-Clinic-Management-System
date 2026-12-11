@@ -1,11 +1,14 @@
+const os = require("os");
 const path = require("path");
 const multer = require("multer");
 
+const uploadDir = os.tmpdir();
+
 const upload = multer({
-  dest: "uploads/",
+  dest: uploadDir,
   limits: { fileSize: 50 * 1024 * 1024 }, //50 mb  in size max limit
   storage: multer.diskStorage({
-    destination: "uploads/",
+    destination: uploadDir,
     filename: (_req, file, cb) => {
       cb(null, file.originalname);
     },

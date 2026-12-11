@@ -67,7 +67,7 @@ const register = asyncHandler(async (req, res, next) => {
         user.avatar.secure_url = result.secure_url;
 
         // After successful upload remove the file from local storage
-        fs.rm(`uploads/${req.file.filename}`);
+        await fs.rm(req.file.path, { force: true });
       }
     } catch (error) {
       return next(
@@ -333,7 +333,7 @@ const updateUser = asyncHandler(async (req, res, next) => {
         user.avatar.secure_url = result.secure_url;
 
         // After successful upload remove the file from local storage
-        fs.rm(`uploads/${req.file.filename}`);
+        await fs.rm(req.file.path, { force: true });
       }
     } catch (error) {
       return next(

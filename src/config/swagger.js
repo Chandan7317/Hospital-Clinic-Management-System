@@ -1,3 +1,4 @@
+const path = require("path");
 const swaggerJsDoc = require("swagger-jsdoc");
 
 const options = {
@@ -10,7 +11,12 @@ const options = {
     },
     servers: [
       {
+        url: "/",
+        description: "Current Server",
+      },
+      {
         url: "http://localhost:9000",
+        description: "Local Server",
       },
     ],
     components: {
@@ -25,10 +31,11 @@ const options = {
   },
 
   apis: [
-    "./src/routes/user.route.js",
-    "./src/routes/doctor.route.js",
-    "./src/routes/patient.routes.js",
-    "./src/routes/appointment.route.js",
+    path.join(__dirname, "../routes/user.route.js"),
+    path.join(__dirname, "../routes/doctor.route.js"),
+    path.join(__dirname, "../routes/patient.routes.js"),
+    path.join(__dirname, "../routes/appointment.route.js"),
+    path.join(__dirname, "../routes/medicalRecord.routes.js"),
   ],
 };
 
