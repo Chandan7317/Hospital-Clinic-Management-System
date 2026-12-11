@@ -1,7 +1,6 @@
 require("dotenv").config();
 const express = require("express");
 const errorMiddleware = require("./src/middlewares/error.middleware");
-const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./src/config/swagger");
 const cookieParser = require("cookie-parser");
 const morgan = require("morgan");
@@ -21,17 +20,38 @@ app.use(cookieParser());
 const SWAGGER_CDN_BASE =
   "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.18.2";
 
-app.use(
-  "/api-docs",
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerSpec, {
-    customCssUrl: `${SWAGGER_CDN_BASE}/swagger-ui.min.css`,
-    customJs: [
-      `${SWAGGER_CDN_BASE}/swagger-ui-bundle.min.js`,
-      `${SWAGGER_CDN_BASE}/swagger-ui-standalone-preset.min.js`,
-    ],
-  }),
-);
+const swaggerHtml = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Management System API</title>
+    <link rel="stylesheet" href="${SWAGGER_CDN_BASE}/swagger-ui.min.css" />
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="${SWAGGER_CDN_BASE}/swagger-ui-bundle.min.js"></script>
+    <script src="${SWAGGER_CDN_BASE}/swagger-ui-standalone-preset.min.js"></script>
+    <script>
+      window.onload = function () {
+        SwaggerUIBundle({
+          url: "/api-docs.json",
+          dom_id: "#swagger-ui",
+          presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+          layout: "StandaloneLayout",
+        });
+      };
+    </script>
+  </body>
+</html>`;
+
+app.get("/api-docs.json", (_req, res) => {
+  res.status(200).json(swaggerSpec);
+});
+
+app.get(["/api-docs", "/api-docs/"], (_req, res) => {
+  res.status(200).type("html").send(swaggerHtml);
+});
 
 app.get("/", (_req, res) => {
   res.status(200).json({
