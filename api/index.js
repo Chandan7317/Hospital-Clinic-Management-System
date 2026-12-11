@@ -11,15 +11,27 @@ cloudinary.config({
 
 let connectionPromise = null;
 
+const NON_DB_PATHS = new Set(["/", "/api-docs", "/api-docs/", "/api-docs.json"]);
+
 module.exports = async (req, res) => {
-  if (mongoose.connection.readyState !== 1) {
-    if (!connectionPromise) {
-      connectionPromise = connectDB().catch((err) => {
-        connectionPromise = null;
-        throw err;
+  const path = (req.url || "").split("?")[0];
+
+  if (!NON_DB_PATHS.has(path) && mongoose.connection.readyState !== 1) {
+    try {
+      if (!connectionPromise) {
+        connectionPromise = connectDB().catch((err) => {
+          connectionPromise = null;
+          throw err;
+        });
+      }
+      await connectionPromise;
+    } catch (err) {
+      return res.status(500).json({
+        success: false,
+        message: "Database connection failed. Check MONGODB_URL in Vercel Environment Variables.",
+        error: err.message,
       });
     }
-    await connectionPromise;
   }
 
   return app(req, res);
