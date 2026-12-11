@@ -29,7 +29,7 @@ const options = {
     "./src/routes/doctor.route.js",
     "./src/routes/patient.routes.js",
     "./src/routes/appointment.route.js",
-  ], // yaha routes folder ka path dena
+  ],
 };
 
 const swaggerSpec = swaggerJsDoc(options);
